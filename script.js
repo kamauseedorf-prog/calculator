@@ -321,31 +321,74 @@ async function fetchRates(base) {
   }
 }
 
+// ============================================================
+// CURRENCY NUMPAD
+// ============================================================
+
+let cnpInput = '';          // raw string being built by the numpad
+let cnpConvertTimer = null; // debounce handle
+
+function updateFromDisplay() {
+  fromAmountEl.value = cnpInput === '' ? '' : cnpInput;
+}
+
+function handleCurrencyNumpad(key) {
+  if (key === 'DEL') {
+    cnpInput = cnpInput.slice(0, -1);
+  } else if (key === 'AC') {
+    cnpInput = '';
+    toAmountEl.value        = '';
+    convValueEl.textContent = '—';
+    convRateEl.textContent  = '';
+    currErrorEl.textContent = '';
+    updateFromDisplay();
+    return;
+  } else if (key === '.') {
+    if (cnpInput.includes('.')) return;       // only one decimal
+    if (cnpInput === '') cnpInput = '0';      // leading zero
+    cnpInput += '.';
+  } else {
+    // digit
+    if (cnpInput === '0') cnpInput = key;     // replace leading zero
+    else cnpInput += key;
+    if (cnpInput.length > 15) return;         // cap length
+  }
+
+  updateFromDisplay();
+  scheduleCurrencyConvert();
+}
+
+function scheduleCurrencyConvert() {
+  clearTimeout(cnpConvertTimer);
+  cnpConvertTimer = setTimeout(performConversion, 350);
+}
+
 async function performConversion() {
-  const amount = parseFloat(fromAmountEl.value);
+  const raw    = cnpInput.trim();
+  const amount = parseFloat(raw);
   const from   = fromSelectEl.value;
   const to     = toSelectEl.value;
 
   currErrorEl.textContent = '';
-  convResultEl.classList.remove('visible');
 
-  if (isNaN(amount) || fromAmountEl.value.trim() === '') {
-    currErrorEl.textContent = 'Please enter a valid amount.';
+  if (raw === '' || isNaN(amount)) {
+    convValueEl.textContent = '—';
+    convRateEl.textContent  = '';
+    toAmountEl.value        = '';
     return;
   }
 
-  convertBtn.textContent = 'Converting…';
-  convertBtn.disabled    = true;
+  // Show spinner in result
+  convValueEl.textContent = '⋯';
 
   try {
     const rates = await fetchRates(from);
     const rate  = rates[to];
     if (!rate) throw new Error(`Rate not available for ${to}`);
 
-    const result  = amount * rate;
-    const toCur   = CURRENCIES.find(c => c.code === to);
+    const result = amount * rate;
+    const toCur  = CURRENCIES.find(c => c.code === to);
 
-    convLabelEl.textContent = 'Converted Amount';
     convValueEl.textContent = `${toCur.flag} ${result.toLocaleString(undefined, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 4
@@ -353,14 +396,11 @@ async function performConversion() {
     convRateEl.textContent  = `1 ${from} = ${rate.toLocaleString(undefined, {
       minimumFractionDigits: 4,
       maximumFractionDigits: 6
-    })} ${to}  ·  Rates by open.er-api.com`;
-    toAmountEl.value        = result.toFixed(4);
-    convResultEl.classList.add('visible');
+    })} ${to}  ·  open.er-api.com`;
+    toAmountEl.value = result.toFixed(4);
   } catch (err) {
-    currErrorEl.textContent = `⚠️ ${err.message}. Check your connection.`;
-  } finally {
-    convertBtn.textContent = 'Convert';
-    convertBtn.disabled    = false;
+    convValueEl.textContent = '—';
+    currErrorEl.textContent = `⚠️ ${err.message}`;
   }
 }
 
@@ -369,29 +409,47 @@ function swapCurrencies() {
   fromSelectEl.value = toSelectEl.value;
   toSelectEl.value   = tmp;
 
-  const tmpAmt = fromAmountEl.value;
-  fromAmountEl.value = toAmountEl.value;
-  toAmountEl.value   = tmpAmt;
+  // Move the "To" value back into the numpad input
+  const toVal = toAmountEl.value;
+  cnpInput        = toVal ? parseFloat(toVal).toString() : '';
+  toAmountEl.value = '';
+  updateFromDisplay();
 
   ratesCache    = {};
   lastFetchBase = null;
-  convResultEl.classList.remove('visible');
+
+  if (cnpInput) scheduleCurrencyConvert();
+  else {
+    convValueEl.textContent = '—';
+    convRateEl.textContent  = '';
+  }
 }
 
 function setPopularPair(from, to) {
   fromSelectEl.value = from;
   toSelectEl.value   = to;
-  if (fromAmountEl.value.trim() === '') fromAmountEl.value = '1';
+  if (cnpInput === '') { cnpInput = '1'; updateFromDisplay(); }
   ratesCache    = {};
   lastFetchBase = null;
   performConversion();
 }
 
-convertBtn.addEventListener('click', performConversion);
+// Numpad button clicks
+document.querySelectorAll('.cnp-btn').forEach(btn => {
+  btn.addEventListener('click', () => handleCurrencyNumpad(btn.dataset.cnp));
+});
+document.getElementById('cnp-ac').addEventListener('click', () => handleCurrencyNumpad('AC'));
+
+// Swap
 swapBtn.addEventListener('click', swapCurrencies);
 
-fromAmountEl.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') performConversion();
+// Re-convert when currency selection changes
+[fromSelectEl, toSelectEl].forEach(sel => {
+  sel.addEventListener('change', () => {
+    ratesCache    = {};
+    lastFetchBase = null;
+    if (cnpInput) performConversion();
+  });
 });
 
 // Popular pairs chips
@@ -403,3 +461,4 @@ document.querySelectorAll('.popular-chip').forEach(chip => {
 
 // Init
 populateSelects();
+

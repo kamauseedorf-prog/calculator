@@ -107,12 +107,12 @@
           <div class="currency-input-label">From</div>
           <div class="currency-row">
             <input
-              type="number"
+              type="text"
+              inputmode="none"
               id="from-amount"
               class="currency-amount"
-              placeholder="0.00"
-              min="0"
-              step="any"
+              placeholder="0"
+              readonly
             />
             <div class="currency-select-wrapper">
               <select id="from-currency" class="currency-select"></select>
@@ -130,7 +130,8 @@
           <div class="currency-input-label">To</div>
           <div class="currency-row">
             <input
-              type="number"
+              type="text"
+              inputmode="none"
               id="to-amount"
               class="currency-amount"
               placeholder="0.00"
@@ -142,17 +143,36 @@
           </div>
         </div>
 
-        <!-- Convert Button -->
-        <button id="convert-btn" class="convert-btn">Convert</button>
+        <!-- Result -->
+        <div class="conversion-result always-visible" id="conversion-result">
+          <div class="conversion-result-label" id="conversion-result-label">Converted Amount</div>
+          <div class="conversion-result-value" id="conversion-result-value">—</div>
+          <div class="conversion-result-rate"  id="conversion-result-rate"></div>
+        </div>
 
         <!-- Error -->
         <div class="currency-error" id="currency-error"></div>
 
-        <!-- Result -->
-        <div class="conversion-result" id="conversion-result">
-          <div class="conversion-result-label" id="conversion-result-label">Converted Amount</div>
-          <div class="conversion-result-value" id="conversion-result-value"></div>
-          <div class="conversion-result-rate"  id="conversion-result-rate"></div>
+        <!-- Currency Numpad -->
+        <div class="curr-numpad">
+          <div class="curr-numpad-grid">
+            <button class="btn btn-num cnp-btn" data-cnp="7">7</button>
+            <button class="btn btn-num cnp-btn" data-cnp="8">8</button>
+            <button class="btn btn-num cnp-btn" data-cnp="9">9</button>
+
+            <button class="btn btn-num cnp-btn" data-cnp="4">4</button>
+            <button class="btn btn-num cnp-btn" data-cnp="5">5</button>
+            <button class="btn btn-num cnp-btn" data-cnp="6">6</button>
+
+            <button class="btn btn-num cnp-btn" data-cnp="1">1</button>
+            <button class="btn btn-num cnp-btn" data-cnp="2">2</button>
+            <button class="btn btn-num cnp-btn" data-cnp="3">3</button>
+
+            <button class="btn btn-num cnp-btn" data-cnp=".">.</button>
+            <button class="btn btn-num cnp-btn cnp-zero" data-cnp="0">0</button>
+            <button class="btn btn-clear cnp-btn" data-cnp="DEL">&#x2190;</button>
+          </div>
+          <button id="cnp-ac" class="btn btn-clear cnp-ac">AC</button>
         </div>
 
         <!-- Popular Pairs -->
