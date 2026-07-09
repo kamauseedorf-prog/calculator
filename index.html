@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="A modern, premium calculator with real-time currency conversion for 40+ global currencies." />
-  <title>CalcX — Modern Calculator & Currency Converter</title>
+  <title>CalcX – Modern Calculator &amp; Currency Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -14,7 +17,7 @@
     <!-- Title -->
     <div class="app-title">
       <h1>CalcX</h1>
-      <p>Calculator · Currency Converter</p>
+      <p>Calculator &amp; Currency Converter</p>
     </div>
 
     <!-- Mode Toggle -->
@@ -42,7 +45,7 @@
 
       <!-- ========== CALCULATOR VIEW ========== -->
       <div class="calc-view active" id="calc-view">
-        <div class="panel-label" aria-hidden="true">🧮 Calculator</div>
+        <div class="panel-label" aria-hidden="true">🔢 Calculator</div>
 
         <!-- Display -->
         <div class="calc-display">
@@ -55,7 +58,7 @@
 
           <!-- Row 1 -->
           <button id="btn-ac"    class="btn btn-clear" data-val="AC"  onclick="handleBtn('AC')">AC</button>
-          <button id="btn-ce"    class="btn btn-clear" data-val="CE"  onclick="handleBtn('CE')">⌫</button>
+          <button id="btn-ce"    class="btn btn-clear" data-val="CE"  onclick="handleBtn('CE')">&#x2190;</button>
           <button id="btn-pct"   class="btn btn-op"    data-val="%"   onclick="handleBtn('%')">%</button>
           <button id="btn-div"   class="btn btn-op"    data-val="÷"   onclick="handleBtn('÷')">÷</button>
 
@@ -88,11 +91,11 @@
 
       <!-- ========== CURRENCY VIEW ========== -->
       <div class="currency-view" id="currency-view">
-        <div class="panel-label" aria-hidden="true">💱 Currency Converter</div>
+        <div class="panel-label" aria-hidden="true">🌍 Currency Converter</div>
 
         <div class="currency-header">
           <h2>Currency Converter</h2>
-          <p>Live rates · 40+ global currencies</p>
+          <p>Live rates &bull; 40+ global currencies</p>
           <div class="currency-rate-badge">
             <span class="rate-dot"></span>
             Live Exchange Rates
@@ -119,7 +122,7 @@
 
         <!-- Swap -->
         <div class="swap-btn-wrapper">
-          <button id="swap-btn" class="swap-btn" title="Swap currencies">⇅</button>
+          <button id="swap-btn" class="swap-btn" title="Swap currencies">&#x21C5;</button>
         </div>
 
         <!-- To -->
@@ -156,31 +159,31 @@
         <div class="popular-label">Popular Pairs</div>
         <div class="popular-grid">
           <div class="popular-chip" data-from="USD" data-to="EUR">
-            <span>USD→EUR</span>Dollar to Euro
+            <span>USD&rarr;EUR</span>Dollar to Euro
           </div>
           <div class="popular-chip" data-from="USD" data-to="GBP">
-            <span>USD→GBP</span>Dollar to Pound
+            <span>USD&rarr;GBP</span>Dollar to Pound
           </div>
           <div class="popular-chip" data-from="EUR" data-to="JPY">
-            <span>EUR→JPY</span>Euro to Yen
+            <span>EUR&rarr;JPY</span>Euro to Yen
           </div>
           <div class="popular-chip" data-from="USD" data-to="NGN">
-            <span>USD→NGN</span>Dollar to Naira
+            <span>USD&rarr;NGN</span>Dollar to Naira
           </div>
           <div class="popular-chip" data-from="GBP" data-to="EUR">
-            <span>GBP→EUR</span>Pound to Euro
+            <span>GBP&rarr;EUR</span>Pound to Euro
           </div>
           <div class="popular-chip" data-from="USD" data-to="INR">
-            <span>USD→INR</span>Dollar to Rupee
+            <span>USD&rarr;INR</span>Dollar to Rupee
           </div>
           <div class="popular-chip" data-from="USD" data-to="KES">
-            <span>USD→KES</span>Dollar to KSh
+            <span>USD&rarr;KES</span>Dollar to KSh
           </div>
           <div class="popular-chip" data-from="USD" data-to="ZAR">
-            <span>USD→ZAR</span>Dollar to Rand
+            <span>USD&rarr;ZAR</span>Dollar to Rand
           </div>
           <div class="popular-chip" data-from="CNY" data-to="USD">
-            <span>CNY→USD</span>Yuan to Dollar
+            <span>CNY&rarr;USD</span>Yuan to Dollar
           </div>
         </div>
 

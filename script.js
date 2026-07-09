@@ -1,29 +1,30 @@
 // ============================================================
 // Calculator & Currency Converter Logic
+// CalcX – script.js
 // ============================================================
 
 // ---------- State ----------
-let expression = '';
-let displayValue = '0';
+let expression    = '';
+let displayValue  = '0';
 let justEvaluated = false;
-let hasError = false;
+let hasError      = false;
 
 // ---------- DOM Refs (Calculator) ----------
-const exprEl      = document.getElementById('calc-expression');
-const resultEl    = document.getElementById('calc-result');
+const exprEl   = document.getElementById('calc-expression');
+const resultEl = document.getElementById('calc-result');
 
 // ---------- DOM Refs (Currency) ----------
-const fromAmountEl  = document.getElementById('from-amount');
-const toAmountEl    = document.getElementById('to-amount');
-const fromSelectEl  = document.getElementById('from-currency');
-const toSelectEl    = document.getElementById('to-currency');
-const convertBtn    = document.getElementById('convert-btn');
-const swapBtn       = document.getElementById('swap-btn');
-const convResultEl  = document.getElementById('conversion-result');
-const convValueEl   = document.getElementById('conversion-result-value');
-const convRateEl    = document.getElementById('conversion-result-rate');
-const convLabelEl   = document.getElementById('conversion-result-label');
-const currErrorEl   = document.getElementById('currency-error');
+const fromAmountEl = document.getElementById('from-amount');
+const toAmountEl   = document.getElementById('to-amount');
+const fromSelectEl = document.getElementById('from-currency');
+const toSelectEl   = document.getElementById('to-currency');
+const convertBtn   = document.getElementById('convert-btn');
+const swapBtn      = document.getElementById('swap-btn');
+const convResultEl = document.getElementById('conversion-result');
+const convValueEl  = document.getElementById('conversion-result-value');
+const convRateEl   = document.getElementById('conversion-result-rate');
+const convLabelEl  = document.getElementById('conversion-result-label');
+const currErrorEl  = document.getElementById('currency-error');
 
 // ---------- Mode Toggle ----------
 const modeToggle   = document.getElementById('mode-toggle');
@@ -40,7 +41,7 @@ function isDesktop() {
 }
 
 function setMode(mode) {
-  // On desktop both panels are always visible — do nothing
+  // On desktop both panels are always visible - do nothing
   if (isDesktop()) return;
 
   if (mode === 'calc') {
@@ -67,16 +68,18 @@ function handleBtn(value) {
 
   // Clear / All Clear
   if (value === 'AC') {
-    expression = '';
-    displayValue = '0';
+    expression    = '';
+    displayValue  = '0';
     justEvaluated = false;
-    hasError = false;
+    hasError      = false;
     updateDisplay('', '0');
     return;
   }
+
+  // Backspace (CE)
   if (value === 'CE') {
     if (expression.length > 0) {
-      expression = expression.slice(0, -1);
+      expression   = expression.slice(0, -1);
       displayValue = expression || '0';
     }
     hasError = false;
@@ -84,97 +87,92 @@ function handleBtn(value) {
     return;
   }
 
-  if (hasError) {
-    expression = '';
-    displayValue = '0';
-    hasError = false;
-  }
+  // Ignore input when there's an error (except AC/CE handled above)
+  if (hasError) return;
 
   // Toggle sign
   if (value === '+/-') {
-    if (displayValue !== '0') {
-      if (expression.startsWith('-')) {
-        expression = expression.slice(1);
-      } else {
-        expression = '-' + expression;
-      }
-      displayValue = expression;
-      updateDisplay('', displayValue);
+    if (expression === '' || expression === '0') return;
+    // Wrap or unwrap negation
+    if (expression.startsWith('(-') && expression.endsWith(')')) {
+      expression = expression.slice(2, -1);
+    } else {
+      expression = '(-' + expression + ')';
     }
+    displayValue = expression;
+    updateDisplay('', displayValue);
     return;
   }
 
   // Percentage
   if (value === '%') {
     try {
-      const val = parseFloat(displayValue);
-      const pct = val / 100;
-      expression = String(pct);
-      displayValue = formatResult(pct);
-      updateDisplay('', displayValue);
+      // Replace display operators with JS operators for eval
+      const evalExpr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+      const num = Function('"use strict"; return (' + evalExpr + ')')();
+      expression   = String(num / 100);
+      displayValue = expression;
+      updateDisplay('', expression);
     } catch (e) {}
     return;
   }
 
-  const operators = ['+', '-', '×', '÷'];
-  const isOp = operators.includes(value);
-
-  if (justEvaluated && isOp) {
-    // Continue from result
-    expression = displayValue + value;
-    justEvaluated = false;
-    updateDisplay(expression, displayValue);
-    return;
-  }
-  if (justEvaluated && !isOp) {
-    // Start fresh
-    expression = value === '.' ? '0.' : value;
-    displayValue = expression;
-    justEvaluated = false;
-    updateDisplay('', displayValue);
-    return;
-  }
-
-  // Prevent double operator
-  if (isOp && expression.length > 0 && operators.includes(expression.slice(-1))) {
-    expression = expression.slice(0, -1) + value;
-    updateDisplay(expression, displayValue);
-    return;
-  }
-
-  // Prevent double decimal in current number segment
-  if (value === '.') {
-    const parts = expression.split(/[+\-×÷]/);
-    if (parts[parts.length - 1].includes('.')) return;
-  }
-
-  // Evaluate
+  // Equals
   if (value === '=') {
-    if (expression === '' || expression === displayValue) return;
+    if (expression === '') return;
     try {
-      const evalExpr = expression
-        .replace(/×/g, '*')
-        .replace(/÷/g, '/');
-      const result = Function('"use strict"; return (' + evalExpr + ')')();
-      if (!isFinite(result)) throw new Error('Infinity');
-      displayValue = formatResult(result);
-      updateDisplay(expression + ' =', displayValue);
-      expression = String(result);
+      const evalExpr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+      const result   = Function('"use strict"; return (' + evalExpr + ')')();
+      if (!isFinite(result)) throw new Error('Infinity or NaN');
+
+      const formatted = formatResult(result);
+      updateDisplay(expression + ' =', formatted);
+      expression    = formatted;
+      displayValue  = formatted;
       justEvaluated = true;
+      hasError      = false;
+      // Pulse animation
+      resultEl.classList.remove('pulse');
+      void resultEl.offsetWidth;
       resultEl.classList.add('pulse');
       setTimeout(() => resultEl.classList.remove('pulse'), 250);
     } catch (e) {
       displayValue = 'Error';
       updateDisplay(expression + ' =', 'Error');
       expression = '';
-      hasError = true;
+      hasError   = true;
     }
     return;
+  }
+
+  // If just evaluated and user presses a number, start fresh
+  const isOperator = ['×', '÷', '+', '-'].includes(value);
+  if (justEvaluated) {
+    justEvaluated = false;
+    if (!isOperator) {
+      // Start fresh with new number
+      expression = value;
+      updateDisplay('', expression);
+      return;
+    }
+    // Continue from result with operator
+  }
+
+  // Prevent leading operators (except minus)
+  if (expression === '' && isOperator && value !== '-') return;
+
+  // Prevent consecutive operators
+  if (expression !== '' && isOperator) {
+    const last = expression[expression.length - 1];
+    if (['×', '÷', '+', '-'].includes(last)) {
+      expression = expression.slice(0, -1);
+    }
   }
 
   // Append to expression
   expression += value;
   displayValue = expression;
+
   // Show running result
   try {
     const evalExpr = expression.replace(/×/g, '*').replace(/÷/g, '/');
@@ -192,8 +190,7 @@ function formatResult(num) {
     return num.toExponential(4);
   }
   // Remove trailing zeros
-  let str = parseFloat(num.toFixed(8)).toString();
-  return str;
+  return parseFloat(num.toFixed(8)).toString();
 }
 
 function updateDisplay(expr, result) {
@@ -211,8 +208,8 @@ function addRipple(btn) {
 document.addEventListener('keydown', (e) => {
   if (!calcView.classList.contains('active')) return;
   const map = {
-    '0':'0','1':'1','2':'2','3':'3','4':'4',
-    '5':'5','6':'6','7':'7','8':'8','9':'9',
+    '0':'0', '1':'1', '2':'2', '3':'3', '4':'4',
+    '5':'5', '6':'6', '7':'7', '8':'8', '9':'9',
     '.':'.', '+':'+', '-':'-', '*':'×', '/':'÷',
     'Enter':'=', '=':'=', 'Backspace':'CE', 'Escape':'AC',
     '%':'%'
@@ -220,12 +217,14 @@ document.addEventListener('keydown', (e) => {
   const v = map[e.key];
   if (v) {
     e.preventDefault();
-    // Simulate click on button
     const fakeEvent = { currentTarget: document.createElement('button') };
     handleBtn.call(fakeEvent, v);
     // Highlight corresponding button
     const btn = [...document.querySelectorAll('.btn')].find(b => b.dataset.val === v);
-    if (btn) { btn.classList.add('ripple'); setTimeout(() => btn.classList.remove('ripple'), 300); }
+    if (btn) {
+      btn.classList.add('ripple');
+      setTimeout(() => btn.classList.remove('ripple'), 300);
+    }
   }
 });
 
@@ -276,7 +275,7 @@ const CURRENCIES = [
   { code: 'UAH', name: 'Ukrainian Hryvnia',  flag: '🇺🇦' },
 ];
 
-let ratesCache = {};
+let ratesCache    = {};
 let lastFetchBase = null;
 
 function populateSelects() {
@@ -284,8 +283,8 @@ function populateSelects() {
     sel.innerHTML = '';
     CURRENCIES.forEach(c => {
       const opt = document.createElement('option');
-      opt.value = c.code;
-      opt.textContent = `${c.flag} ${c.code}`;
+      opt.value       = c.code;
+      opt.textContent = `${c.flag} ${c.code} – ${c.name}`;
       sel.appendChild(opt);
     });
   });
@@ -298,17 +297,17 @@ async function fetchRates(base) {
     return ratesCache;
   }
   try {
-    // Using open.er-api.com (free, no key needed)
+    // Primary: open.er-api.com (free, no key needed)
     const res  = await fetch(`https://open.er-api.com/v6/latest/${base}`);
     const data = await res.json();
     if (data && data.rates) {
-      ratesCache     = data.rates;
-      lastFetchBase  = base;
+      ratesCache    = data.rates;
+      lastFetchBase = base;
       return data.rates;
     }
     throw new Error('No rates');
   } catch (e) {
-    // Fallback: try exchangerate-api
+    // Fallback: exchangerate-api
     try {
       const res  = await fetch(`https://api.exchangerate-api.com/v4/latest/${base}`);
       const data = await res.json();
@@ -343,17 +342,22 @@ async function performConversion() {
     const rate  = rates[to];
     if (!rate) throw new Error(`Rate not available for ${to}`);
 
-    const result = amount * rate;
-    const fromCur = CURRENCIES.find(c => c.code === from);
+    const result  = amount * rate;
     const toCur   = CURRENCIES.find(c => c.code === to);
 
-    convLabelEl.textContent  = 'Converted Amount';
-    convValueEl.textContent  = `${toCur.flag} ${result.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })} ${to}`;
-    convRateEl.textContent   = `1 ${from} = ${rate.toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 6 })} ${to}  ·  Rates by open.er-api.com`;
-    toAmountEl.value         = result.toFixed(4);
+    convLabelEl.textContent = 'Converted Amount';
+    convValueEl.textContent = `${toCur.flag} ${result.toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 4
+    })} ${to}`;
+    convRateEl.textContent  = `1 ${from} = ${rate.toLocaleString(undefined, {
+      minimumFractionDigits: 4,
+      maximumFractionDigits: 6
+    })} ${to}  ·  Rates by open.er-api.com`;
+    toAmountEl.value        = result.toFixed(4);
     convResultEl.classList.add('visible');
   } catch (err) {
-    currErrorEl.textContent = `⚠ ${err.message}. Check your connection.`;
+    currErrorEl.textContent = `⚠️ ${err.message}. Check your connection.`;
   } finally {
     convertBtn.textContent = 'Convert';
     convertBtn.disabled    = false;
@@ -364,11 +368,13 @@ function swapCurrencies() {
   const tmp = fromSelectEl.value;
   fromSelectEl.value = toSelectEl.value;
   toSelectEl.value   = tmp;
+
   const tmpAmt = fromAmountEl.value;
   fromAmountEl.value = toAmountEl.value;
   toAmountEl.value   = tmpAmt;
-  ratesCache     = {};
-  lastFetchBase  = null;
+
+  ratesCache    = {};
+  lastFetchBase = null;
   convResultEl.classList.remove('visible');
 }
 
@@ -376,22 +382,22 @@ function setPopularPair(from, to) {
   fromSelectEl.value = from;
   toSelectEl.value   = to;
   if (fromAmountEl.value.trim() === '') fromAmountEl.value = '1';
-  ratesCache     = {};
-  lastFetchBase  = null;
+  ratesCache    = {};
+  lastFetchBase = null;
   performConversion();
 }
 
 convertBtn.addEventListener('click', performConversion);
 swapBtn.addEventListener('click', swapCurrencies);
 
-fromAmountEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') performConversion(); });
+fromAmountEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') performConversion();
+});
 
 // Popular pairs chips
 document.querySelectorAll('.popular-chip').forEach(chip => {
   chip.addEventListener('click', () => {
-    const from = chip.dataset.from;
-    const to   = chip.dataset.to;
-    setPopularPair(from, to);
+    setPopularPair(chip.dataset.from, chip.dataset.to);
   });
 });
 

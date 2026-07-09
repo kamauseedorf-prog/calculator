@@ -1,4 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+/* ============================================================
+   CalcX – style.css
+   Modern Calculator & Currency Converter
+   ============================================================ */
 
 /* ============================================================
    RESET & BASE
@@ -30,7 +33,7 @@
   --shadow-glow:      0 0 60px rgba(124, 92, 252, 0.15);
   --shadow-card:      0 24px 60px rgba(0, 0, 0, 0.5);
 
-  /* Sizing (fluid – override at breakpoints) */
+  /* Sizing (fluid - override at breakpoints) */
   --radius-card: 28px;
   --radius-btn:  16px;
   --btn-h:       clamp(56px, 8vw, 72px);
@@ -43,7 +46,7 @@
 }
 
 /* ============================================================
-   BODY  — mobile-first, centered
+   BODY - mobile-first, centered
    ============================================================ */
 html { scroll-behavior: smooth; }
 
@@ -51,11 +54,10 @@ body {
   font-family: 'Outfit', sans-serif;
   background: var(--bg-primary);
   min-height: 100vh;
-  min-height: 100dvh;           /* dynamic viewport on mobile */
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Safe-area insets for notched / punch-hole phones */
   padding: max(16px, env(safe-area-inset-top))
            max(16px, env(safe-area-inset-right))
            max(16px, env(safe-area-inset-bottom))
@@ -95,11 +97,11 @@ body::after {
 }
 
 /* ============================================================
-   APP WRAPPER  — stacks on mobile, side-by-side on desktop
+   APP WRAPPER
    ============================================================ */
 .app-wrapper {
   width: 100%;
-  max-width: 480px;   /* phone / narrow tablet */
+  max-width: 480px;
   position: relative;
   z-index: 1;
 }
@@ -166,278 +168,282 @@ body::after {
   position: relative;
   z-index: 1;
   transition: color var(--transition);
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  touch-action: manipulation;
+}
+.toggle-btn svg {
+  width: clamp(14px, 3vw, 17px);
+  height: clamp(14px, 3vw, 17px);
+  flex-shrink: 0;
 }
 .toggle-btn.active { color: #fff; }
-.toggle-btn svg { width: clamp(13px, 3vw, 16px); height: clamp(13px, 3vw, 16px); flex-shrink: 0; }
 
 /* ============================================================
-   CARD
+   CARD (glassmorphism container)
    ============================================================ */
 .card {
   background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
   box-shadow: var(--shadow-card), var(--shadow-glow);
   overflow: hidden;
 }
 
 /* ============================================================
-   VIEWS  (fade-in animation on switch)
+   CALCULATOR VIEW
    ============================================================ */
-.calc-view,
-.currency-view {
-  padding: var(--pad-card);
+.calc-view {
   display: none;
+  padding: var(--pad-card);
   animation: fade-in 0.3s ease;
 }
-.calc-view.active,
-.currency-view.active { display: block; }
+.calc-view.active { display: block; }
 
 @keyframes fade-in {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ============================================================
-   CALCULATOR — DISPLAY
-   ============================================================ */
+/* Display */
 .calc-display {
-  background: rgba(0, 0, 0, 0.30);
+  background: rgba(0, 0, 0, 0.3);
   border: 1px solid var(--glass-border);
   border-radius: 20px;
-  padding: clamp(14px, 3.5vw, 20px) clamp(16px, 4vw, 24px);
+  padding: clamp(16px, 4vw, 22px) clamp(16px, 4vw, 22px) clamp(12px, 3vw, 16px);
   margin-bottom: clamp(14px, 3vw, 20px);
-  min-height: clamp(90px, 18vw, 120px);
+  min-height: 100px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: flex-end;
+  text-align: right;
   overflow: hidden;
 }
+
 .calc-expression {
-  font-size: clamp(0.75rem, 2vw, 0.9rem);
+  font-size: clamp(0.8rem, 2.2vw, 0.95rem);
   color: var(--text-muted);
-  min-height: 1.2em;
+  min-height: 1.3em;
   word-break: break-all;
-  text-align: right;
+  margin-bottom: 4px;
+  transition: all var(--transition);
 }
+
 .calc-result {
   font-size: var(--display-fs);
   font-weight: 300;
   color: var(--text-primary);
   letter-spacing: -0.03em;
   word-break: break-all;
-  text-align: right;
+  transition: all var(--transition);
   line-height: 1.1;
-  margin-top: 4px;
-  transition: all 0.15s ease;
-}
-.calc-result.pulse { animation: result-pulse 0.22s ease; }
-@keyframes result-pulse {
-  0%   { transform: scale(1); }
-  50%  { transform: scale(1.05); }
-  100% { transform: scale(1); }
 }
 
-/* ============================================================
-   CALCULATOR — BUTTON GRID
-   ============================================================ */
+/* Pulse animation on equals */
+@keyframes pulse-scale {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+.calc-result.pulse {
+  animation: pulse-scale 0.25s ease;
+}
+
+/* Button Grid */
 .calc-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--gap-btn);
 }
 
+/* Base button */
 .btn {
-  border: none;
+  height: var(--btn-h);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-btn);
   font-family: 'Outfit', sans-serif;
   font-size: var(--btn-fs);
   font-weight: 500;
   cursor: pointer;
-  padding: 0;
-  height: var(--btn-h);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   position: relative;
   overflow: hidden;
-  transition: transform var(--transition),
-              box-shadow var(--transition),
-              background var(--transition);
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  touch-action: manipulation;   /* faster tap on mobile */
 }
 
-/* Ripple effect */
+/* Ripple */
 .btn::after {
   content: '';
   position: absolute;
-  border-radius: 50%;
-  width: 0; height: 0;
-  background: rgba(255, 255, 255, 0.18);
-  transform: translate(-50%, -50%);
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.25) 0%, transparent 70%);
   opacity: 0;
-  transition: width 0.4s ease, height 0.4s ease, opacity 0.4s ease;
+  transition: opacity 0.3s ease;
 }
-.btn.ripple::after {
-  width: 200px; height: 200px;
-  opacity: 0;
-  transition: width 0s, height 0s, opacity 0.4s;
-}
+.btn.ripple::after { opacity: 1; }
 
-.btn:active { transform: scale(0.92); }
-
-/* Number */
+/* Number buttons */
 .btn-num {
   background: var(--btn-num-bg);
   color: var(--text-primary);
-  border: 1px solid var(--glass-border);
 }
-.btn-num:hover { background: var(--btn-num-hover); box-shadow: 0 4px 18px rgba(0,0,0,0.3); }
+.btn-num:hover {
+  background: var(--btn-num-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+.btn-num:active { transform: scale(0.94); }
 
-/* Operator */
+/* Operator buttons */
 .btn-op {
   background: var(--btn-op-bg);
   color: var(--accent-1);
-  border: 1px solid rgba(124, 92, 252, 0.2);
+  font-weight: 600;
 }
-.btn-op:hover { background: var(--btn-op-hover); box-shadow: 0 4px 18px rgba(124, 92, 252, 0.2); }
+.btn-op:hover {
+  background: var(--btn-op-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(124, 92, 252, 0.3);
+}
+.btn-op:active { transform: scale(0.94); }
 
-/* Clear */
+/* Clear buttons */
 .btn-clear {
   background: var(--btn-clear-bg);
   color: var(--accent-2);
-  border: 1px solid rgba(252, 92, 125, 0.2);
+  font-weight: 600;
 }
-.btn-clear:hover { background: var(--btn-clear-hover); box-shadow: 0 4px 18px rgba(252, 92, 125, 0.2); }
+.btn-clear:hover {
+  background: var(--btn-clear-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(252, 92, 125, 0.3);
+}
+.btn-clear:active { transform: scale(0.94); }
 
-/* Equal */
+/* Equals button */
 .btn-equal {
   background: var(--accent-gradient);
   color: #fff;
-  border: none;
-  box-shadow: 0 6px 24px rgba(124, 92, 252, 0.45);
+  font-size: clamp(1.1rem, 3vw, 1.35rem);
   font-weight: 700;
-  font-size: calc(var(--btn-fs) * 1.25);
+  border-color: transparent;
+  box-shadow: 0 6px 24px rgba(124, 92, 252, 0.4);
 }
-.btn-equal:hover { box-shadow: 0 8px 32px rgba(124, 92, 252, 0.65); transform: scale(1.02); }
+.btn-equal:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 32px rgba(124, 92, 252, 0.6);
+}
+.btn-equal:active { transform: scale(0.95); }
 
 /* ============================================================
-   CURRENCY CONVERTER
+   CURRENCY VIEW
    ============================================================ */
+.currency-view {
+  display: none;
+  padding: var(--pad-card);
+  animation: fade-in 0.3s ease;
+}
+.currency-view.active { display: block; }
+
+/* Currency header */
 .currency-header {
-  text-align: center;
-  margin-bottom: clamp(14px, 3vw, 20px);
+  margin-bottom: clamp(16px, 4vw, 24px);
 }
 .currency-header h2 {
-  font-size: clamp(0.95rem, 3vw, 1.15rem);
-  font-weight: 600;
+  font-size: clamp(1rem, 3vw, 1.25rem);
+  font-weight: 700;
   color: var(--text-primary);
+  margin-bottom: 4px;
 }
 .currency-header p {
-  font-size: clamp(0.7rem, 2vw, 0.8rem);
+  font-size: clamp(0.72rem, 2vw, 0.82rem);
   color: var(--text-muted);
-  margin-top: 3px;
 }
 
+/* Live badge */
 .currency-rate-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(124, 92, 252, 0.10);
-  border: 1px solid rgba(124, 92, 252, 0.22);
+  background: rgba(124, 92, 252, 0.12);
+  border: 1px solid rgba(124, 92, 252, 0.25);
   border-radius: 50px;
   padding: 4px 12px;
-  font-size: clamp(0.65rem, 1.8vw, 0.75rem);
+  font-size: clamp(0.65rem, 1.8vw, 0.74rem);
   color: var(--accent-1);
+  font-weight: 600;
   margin-top: 8px;
 }
 .rate-dot {
-  width: 7px; height: 7px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #4ade80;
-  flex-shrink: 0;
-  animation: blink 2s infinite;
+  background: #22c55e;
+  box-shadow: 0 0 6px #22c55e;
+  animation: pulse-dot 2s ease-in-out infinite;
 }
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.25; }
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.6; transform: scale(0.85); }
 }
 
+/* Input group */
 .currency-input-group {
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid var(--glass-border);
-  border-radius: 18px;
-  padding: clamp(12px, 3vw, 17px) clamp(14px, 3.5vw, 20px);
-  margin-bottom: 10px;
-  transition: border-color var(--transition), box-shadow var(--transition);
+  margin-bottom: 6px;
 }
-.currency-input-group:focus-within {
-  border-color: rgba(124, 92, 252, 0.5);
-  box-shadow: 0 0 0 3px rgba(124, 92, 252, 0.10);
-}
-
 .currency-input-label {
-  font-size: clamp(0.65rem, 1.8vw, 0.75rem);
+  font-size: clamp(0.65rem, 1.8vw, 0.74rem);
   font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
-
 .currency-row {
   display: flex;
+  gap: clamp(8px, 2vw, 12px);
   align-items: center;
-  gap: clamp(6px, 2vw, 12px);
-  flex-wrap: nowrap;
 }
-
 .currency-amount {
   flex: 1;
-  background: transparent;
-  border: none;
-  outline: none;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: clamp(10px, 2.5vw, 14px) clamp(12px, 3vw, 16px);
   font-family: 'Outfit', sans-serif;
-  font-size: clamp(1.4rem, 5vw, 1.9rem);
+  font-size: clamp(1.25rem, 4vw, 1.65rem);
   font-weight: 300;
   color: var(--text-primary);
+  outline: none;
   min-width: 0;
-  width: 100%;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  -moz-appearance: textfield;
 }
-.currency-amount::placeholder { color: var(--text-muted); }
-.currency-amount::-webkit-inner-spin-button,
-.currency-amount::-webkit-outer-spin-button { -webkit-appearance: none; }
+.currency-amount::-webkit-outer-spin-button,
+.currency-amount::-webkit-inner-spin-button { -webkit-appearance: none; }
+.currency-amount:focus {
+  border-color: var(--accent-1);
+  box-shadow: 0 0 0 3px rgba(124, 92, 252, 0.18);
+}
+.currency-amount[readonly] {
+  color: var(--text-secondary);
+  cursor: default;
+}
 
+/* Select wrapper */
 .currency-select-wrapper {
   position: relative;
   flex-shrink: 0;
 }
-.currency-select {
-  appearance: none;
-  -webkit-appearance: none;
-  background: rgba(124, 92, 252, 0.12);
-  border: 1px solid rgba(124, 92, 252, 0.25);
-  border-radius: 12px;
-  color: var(--text-primary);
-  font-family: 'Outfit', sans-serif;
-  font-size: clamp(0.78rem, 2.2vw, 0.95rem);
-  font-weight: 600;
-  padding: clamp(7px, 2vw, 9px) clamp(24px, 5vw, 30px) clamp(7px, 2vw, 9px) clamp(9px, 2vw, 13px);
-  cursor: pointer;
-  outline: none;
-  transition: background var(--transition);
-  max-width: clamp(90px, 25vw, 130px);
-}
-.currency-select:hover { background: rgba(124, 92, 252, 0.22); }
 .currency-select-wrapper::after {
-  content: '▾';
+  content: '\25BE';
   position: absolute;
   right: 9px;
   top: 50%;
@@ -446,6 +452,23 @@ body::after {
   font-size: 0.72rem;
   pointer-events: none;
 }
+.currency-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: clamp(10px, 2.5vw, 14px) clamp(28px, 6vw, 34px) clamp(10px, 2.5vw, 14px) clamp(10px, 2.5vw, 14px);
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(0.82rem, 2.2vw, 0.95rem);
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  outline: none;
+  transition: background var(--transition);
+  max-width: clamp(90px, 25vw, 130px);
+}
+.currency-select:hover { background: rgba(124, 92, 252, 0.22); }
 
 /* Swap */
 .swap-btn-wrapper {
@@ -461,7 +484,9 @@ body::after {
   border-radius: 50%;
   width: clamp(36px, 9vw, 44px);
   height: clamp(36px, 9vw, 44px);
-  display: flex; align-items: center; justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   color: #fff;
   box-shadow: 0 4px 20px rgba(124, 92, 252, 0.4);
@@ -582,7 +607,7 @@ body::after {
   margin-bottom: 2px;
 }
 
-/* Panel labels – visible only on desktop */
+/* Panel labels - visible only on desktop */
 .panel-label {
   display: none;
   font-size: 0.8rem;
@@ -605,11 +630,11 @@ body::after {
    ============================================================
 
    Strategy (mobile-first):
-     xs  : < 360px    — very small phones (e.g. iPhone SE 1st gen)
-     sm  : 360-479px  — standard phones
-     md  : 480-767px  — large phones / small tablets (portrait)
-     lg  : 768-1023px — tablets (portrait) / small laptops  → two-column layout
-     xl  : 1024px+    — laptops / desktops
+     xs  : < 360px    - very small phones
+     sm  : 360-479px  - standard phones
+     md  : 480-767px  - large phones / small tablets (portrait)
+     lg  : 768-1023px - tablets / small laptops => two-column layout
+     xl  : 1024px+    - laptops / desktops
 
    ============================================================ */
 
@@ -628,7 +653,7 @@ body::after {
   .popular-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* ---- SM: normal phones (360-479px) — mostly fluid defaults --- */
+/* ---- SM: normal phones (360-479px) -------------------------- */
 @media (min-width: 360px) and (max-width: 479px) {
   :root {
     --btn-h:      60px;
@@ -651,7 +676,7 @@ body::after {
   }
 }
 
-/* ---- LG: tablets & laptops (768px+) — two-column layout ------ */
+/* ---- LG: tablets & laptops (768px+) - two-column layout ------ */
 @media (min-width: 768px) {
   body { align-items: flex-start; padding-top: 40px; padding-bottom: 40px; }
 
@@ -671,7 +696,7 @@ body::after {
   .app-title h1 { font-size: 2rem; }
   .app-title p  { font-size: 0.88rem; }
 
-  /* Hide toggle — both panels always visible */
+  /* Hide toggle - both panels always visible */
   .mode-toggle { display: none; }
 
   /* Card spans full grid width, becomes a two-column panel */
@@ -728,7 +753,7 @@ body::after {
 }
 
 /* ============================================================
-   ACCESSIBILITY — reduced motion
+   ACCESSIBILITY - reduced motion
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
