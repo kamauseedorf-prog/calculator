@@ -322,141 +322,223 @@ async function fetchRates(base) {
 }
 
 // ============================================================
-// CURRENCY NUMPAD
+// CURRENCY REDESIGN LOGIC
 // ============================================================
 
-let cnpInput = '';          // raw string being built by the numpad
-let cnpConvertTimer = null; // debounce handle
+// State
+let rawAmount = ''; // Holds the raw unformatted string (e.g. "-1234.56")
+let convDebounce = null;
+
+// Elements
+const cvFromInput = document.getElementById('from-amount');
+const cvToInput = document.getElementById('to-amount');
+const cvFromSelect = document.getElementById('from-currency');
+const cvToSelect = document.getElementById('to-currency');
+const cvRateCard = document.getElementById('cv-rate-card');
+const cvRateText = document.getElementById('cv-rate-text');
+const cvSwapBtn = document.getElementById('swap-btn');
+const cvError = document.getElementById('currency-error');
+const cvClearBtn = document.getElementById('from-clear-btn');
+
+function populateSelects() {
+  [cvFromSelect, cvToSelect].forEach(sel => {
+    sel.innerHTML = '';
+    CURRENCIES.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.code;
+      opt.textContent = `${c.code} – ${c.name}`;
+      sel.appendChild(opt);
+    });
+  });
+  cvFromSelect.value = 'USD';
+  cvToSelect.value   = 'EUR';
+}
+
+function formatWithCommas(str) {
+  if (!str) return '';
+  const parts = str.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return parts.join('.');
+}
+
+function stripFormatting(str) {
+  return str.replace(/,/g, '');
+}
+
+function isValidNumberStr(str) {
+  if (str === '' || str === '-') return true; // valid intermediate states
+  return !isNaN(str) && !isNaN(parseFloat(str));
+}
 
 function updateFromDisplay() {
-  fromAmountEl.value = cnpInput === '' ? '' : cnpInput;
+  cvFromInput.value = formatWithCommas(rawAmount);
 }
 
-function handleCurrencyNumpad(key) {
-  if (key === 'DEL') {
-    cnpInput = cnpInput.slice(0, -1);
-  } else if (key === 'AC') {
-    cnpInput = '';
-    toAmountEl.value        = '';
-    convValueEl.textContent = '—';
-    convRateEl.textContent  = '';
-    currErrorEl.textContent = '';
-    updateFromDisplay();
-    return;
-  } else if (key === '.') {
-    if (cnpInput.includes('.')) return;       // only one decimal
-    if (cnpInput === '') cnpInput = '0';      // leading zero
-    cnpInput += '.';
-  } else {
-    // digit
-    if (cnpInput === '0') cnpInput = key;     // replace leading zero
-    else cnpInput += key;
-    if (cnpInput.length > 15) return;         // cap length
+function handleInputEvent(e) {
+  // Strip commas from input value to get raw text
+  let newRaw = stripFormatting(e.target.value);
+  
+  // Basic validation - block letters/symbols early
+  newRaw = newRaw.replace(/[^\d.-]/g, '');
+  
+  // Ensure only one negative sign at start, and one decimal
+  const hasMinus = newRaw.startsWith('-');
+  newRaw = newRaw.replace(/-/g, '');
+  if (hasMinus) newRaw = '-' + newRaw;
+  
+  const parts = newRaw.split('.');
+  if (parts.length > 2) {
+    newRaw = parts[0] + '.' + parts.slice(1).join('');
   }
-
+  
+  rawAmount = newRaw;
   updateFromDisplay();
-  scheduleCurrencyConvert();
+  scheduleConversion();
 }
 
-function scheduleCurrencyConvert() {
-  clearTimeout(cnpConvertTimer);
-  cnpConvertTimer = setTimeout(performConversion, 350);
+function handleNumpadEvent(key) {
+  if (key === 'AC') {
+    rawAmount = '';
+  } else if (key === 'DEL') {
+    rawAmount = rawAmount.slice(0, -1);
+  } else if (key === '.') {
+    if (!rawAmount.includes('.')) {
+      rawAmount += (rawAmount === '' || rawAmount === '-') ? '0.' : '.';
+    }
+  } else {
+    // Digit
+    if (rawAmount === '0') rawAmount = key;
+    else if (rawAmount === '-0') rawAmount = '-' + key;
+    else rawAmount += key;
+  }
+  
+  if (rawAmount.replace(/[^0-9]/g, '').length > 15) {
+    rawAmount = rawAmount.slice(0, -1); // cap length
+  }
+  
+  updateFromDisplay();
+  scheduleConversion();
+}
+
+function scheduleConversion() {
+  clearTimeout(convDebounce);
+  cvError.textContent = '';
+  
+  if (!rawAmount || rawAmount === '-') {
+    cvToInput.value = '';
+    cvRateText.textContent = 'Enter an amount to see the rate';
+    return;
+  }
+  
+  cvToInput.value = '⋯';
+  convDebounce = setTimeout(performConversion, 300);
 }
 
 async function performConversion() {
-  const raw    = cnpInput.trim();
-  const amount = parseFloat(raw);
-  const from   = fromSelectEl.value;
-  const to     = toSelectEl.value;
-
-  currErrorEl.textContent = '';
-
-  if (raw === '' || isNaN(amount)) {
-    convValueEl.textContent = '—';
-    convRateEl.textContent  = '';
-    toAmountEl.value        = '';
-    return;
-  }
-
-  // Show spinner in result
-  convValueEl.textContent = '⋯';
-
+  const amount = parseFloat(rawAmount);
+  if (isNaN(amount)) return;
+  
+  const from = cvFromSelect.value;
+  const to = cvToSelect.value;
+  
   try {
     const rates = await fetchRates(from);
-    const rate  = rates[to];
-    if (!rate) throw new Error(`Rate not available for ${to}`);
-
+    const rate = rates[to];
+    if (!rate) throw new Error(`No rate for ${to}`);
+    
     const result = amount * rate;
-    const toCur  = CURRENCIES.find(c => c.code === to);
-
-    convValueEl.textContent = `${toCur.flag} ${result.toLocaleString(undefined, {
+    
+    // Format result
+    cvToInput.value = formatWithCommas(result.toLocaleString(undefined, {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 4
+      maximumFractionDigits: 4,
+      useGrouping: false // we handle grouping ourselves
+    }));
+    
+    cvRateText.textContent = `1 ${from} = ${rate.toLocaleString(undefined, {
+      minimumFractionDigits: 4, maximumFractionDigits: 6
     })} ${to}`;
-    convRateEl.textContent  = `1 ${from} = ${rate.toLocaleString(undefined, {
-      minimumFractionDigits: 4,
-      maximumFractionDigits: 6
-    })} ${to}  ·  open.er-api.com`;
-    toAmountEl.value = result.toFixed(4);
+    
   } catch (err) {
-    convValueEl.textContent = '—';
-    currErrorEl.textContent = `⚠️ ${err.message}`;
+    cvToInput.value = '—';
+    cvError.textContent = `⚠️ ${err.message}`;
+    cvRateText.textContent = 'Rate unavailable';
   }
 }
 
 function swapCurrencies() {
-  const tmp = fromSelectEl.value;
-  fromSelectEl.value = toSelectEl.value;
-  toSelectEl.value   = tmp;
+  // Animate icon
+  cvSwapBtn.classList.add('animating');
+  setTimeout(() => cvSwapBtn.classList.remove('animating'), 400);
 
-  // Move the "To" value back into the numpad input
-  const toVal = toAmountEl.value;
-  cnpInput        = toVal ? parseFloat(toVal).toString() : '';
-  toAmountEl.value = '';
+  const tmpCur = cvFromSelect.value;
+  cvFromSelect.value = cvToSelect.value;
+  cvToSelect.value = tmpCur;
+
+  // Swap amounts
+  const tmpVal = stripFormatting(cvToInput.value);
+  rawAmount = (tmpVal && tmpVal !== '—' && tmpVal !== '⋯') ? tmpVal : '';
+  
   updateFromDisplay();
-
-  ratesCache    = {};
+  ratesCache = {};
   lastFetchBase = null;
-
-  if (cnpInput) scheduleCurrencyConvert();
-  else {
-    convValueEl.textContent = '—';
-    convRateEl.textContent  = '';
-  }
+  scheduleConversion();
 }
 
-function setPopularPair(from, to) {
-  fromSelectEl.value = from;
-  toSelectEl.value   = to;
-  if (cnpInput === '') { cnpInput = '1'; updateFromDisplay(); }
-  ratesCache    = {};
-  lastFetchBase = null;
-  performConversion();
-}
+// Event Listeners
+cvFromInput.addEventListener('input', handleInputEvent);
 
-// Numpad button clicks
-document.querySelectorAll('.cnp-btn').forEach(btn => {
-  btn.addEventListener('click', () => handleCurrencyNumpad(btn.dataset.cnp));
+// Clear button
+cvClearBtn.addEventListener('click', () => {
+  rawAmount = '';
+  updateFromDisplay();
+  scheduleConversion();
+  cvFromInput.focus();
 });
-document.getElementById('cnp-ac').addEventListener('click', () => handleCurrencyNumpad('AC'));
+
+// Numpad clicks
+document.querySelectorAll('.cv-key').forEach(btn => {
+  btn.addEventListener('click', () => {
+    handleNumpadEvent(btn.dataset.key);
+  });
+});
+document.getElementById('cv-ac-btn').addEventListener('click', () => handleNumpadEvent('AC'));
 
 // Swap
-swapBtn.addEventListener('click', swapCurrencies);
+cvSwapBtn.addEventListener('click', swapCurrencies);
 
-// Re-convert when currency selection changes
-[fromSelectEl, toSelectEl].forEach(sel => {
+// Select change
+[cvFromSelect, cvToSelect].forEach(sel => {
   sel.addEventListener('change', () => {
-    ratesCache    = {};
+    ratesCache = {};
     lastFetchBase = null;
-    if (cnpInput) performConversion();
+    scheduleConversion();
   });
 });
 
-// Popular pairs chips
+// Popular pairs
 document.querySelectorAll('.popular-chip').forEach(chip => {
   chip.addEventListener('click', () => {
-    setPopularPair(chip.dataset.from, chip.dataset.to);
+    cvFromSelect.value = chip.dataset.from;
+    cvToSelect.value = chip.dataset.to;
+    if (!rawAmount || rawAmount === '-') {
+      rawAmount = '1';
+      updateFromDisplay();
+    }
+    ratesCache = {};
+    lastFetchBase = null;
+    scheduleConversion();
   });
+});
+
+// Allow negative sign from keyboard even if cursor is at start
+cvFromInput.addEventListener('keydown', (e) => {
+  if (e.key === '-' && !rawAmount.includes('-')) {
+    e.preventDefault();
+    rawAmount = '-' + rawAmount;
+    updateFromDisplay();
+    scheduleConversion();
+  }
 });
 
 // Init

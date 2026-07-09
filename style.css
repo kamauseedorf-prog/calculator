@@ -358,244 +358,244 @@ body::after {
 .currency-header {
   margin-bottom: clamp(16px, 4vw, 24px);
 }
-.currency-header h2 {
-  font-size: clamp(1rem, 3vw, 1.25rem);
+.cv-header {
+  margin-bottom: clamp(16px, 4vw, 24px);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.cv-title h2 {
+  font-size: clamp(1.1rem, 3.5vw, 1.35rem);
   font-weight: 700;
   color: var(--text-primary);
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
-.currency-header p {
+.cv-title p {
   font-size: clamp(0.72rem, 2vw, 0.82rem);
   color: var(--text-muted);
 }
-
-/* Live badge */
-.currency-rate-badge {
+.cv-live-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(124, 92, 252, 0.12);
-  border: 1px solid rgba(124, 92, 252, 0.25);
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.3);
   border-radius: 50px;
-  padding: 4px 12px;
-  font-size: clamp(0.65rem, 1.8vw, 0.74rem);
-  color: var(--accent-1);
+  padding: 4px 10px;
+  font-size: clamp(0.6rem, 1.8vw, 0.7rem);
+  color: #22c55e;
   font-weight: 600;
-  margin-top: 8px;
-}
-.rate-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 6px #22c55e;
-  animation: pulse-dot 2s ease-in-out infinite;
-}
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%       { opacity: 0.6; transform: scale(0.85); }
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
-/* Input group */
-.currency-input-group {
-  margin-bottom: 6px;
+/* Fields */
+.cv-field {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: clamp(12px, 3vw, 16px);
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+  position: relative;
 }
-.currency-input-label {
+.cv-field:focus-within {
+  border-color: var(--accent-1);
+  box-shadow: 0 0 0 3px rgba(124, 92, 252, 0.15);
+  background: rgba(0, 0, 0, 0.35);
+}
+.cv-field--to {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.cv-field-label {
+  display: block;
   font-size: clamp(0.65rem, 1.8vw, 0.74rem);
   font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
-.currency-row {
+.cv-field-body {
   display: flex;
-  gap: clamp(8px, 2vw, 12px);
   align-items: center;
-}
-.currency-amount {
-  flex: 1;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid var(--glass-border);
-  border-radius: 14px;
-  padding: clamp(10px, 2.5vw, 14px) clamp(12px, 3vw, 16px);
-  font-family: 'Outfit', sans-serif;
-  font-size: clamp(1.25rem, 4vw, 1.65rem);
-  font-weight: 300;
-  color: var(--text-primary);
-  outline: none;
-  min-width: 0;
-  transition: border-color var(--transition), box-shadow var(--transition);
-  -moz-appearance: textfield;
-}
-.currency-amount::-webkit-outer-spin-button,
-.currency-amount::-webkit-inner-spin-button { -webkit-appearance: none; }
-.currency-amount:focus {
-  border-color: var(--accent-1);
-  box-shadow: 0 0 0 3px rgba(124, 92, 252, 0.18);
-}
-.currency-amount[readonly] {
-  color: var(--text-secondary);
-  cursor: default;
+  gap: clamp(8px, 2vw, 16px);
 }
 
-/* Select wrapper */
-.currency-select-wrapper {
+/* Input Wrappers */
+.cv-input-wrap {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.cv-amount {
+  width: 100%;
+  background: transparent;
+  border: none;
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(1.4rem, 5vw, 1.85rem);
+  font-weight: 400;
+  color: var(--text-primary);
+  outline: none;
+  padding-right: 32px;
+}
+.cv-amount::placeholder { color: var(--text-muted); opacity: 0.5; }
+.cv-amount--result {
+  color: var(--accent-1);
+  font-weight: 600;
+}
+.cv-clear-btn {
+  position: absolute;
+  right: 0;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--text-secondary);
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+}
+.cv-input-wrap:focus-within .cv-clear-btn,
+.cv-amount:not(:placeholder-shown) + .cv-clear-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cv-clear-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+/* Select */
+.cv-select-wrap {
   position: relative;
   flex-shrink: 0;
+  background: var(--btn-num-bg);
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  transition: background var(--transition);
 }
-.currency-select-wrapper::after {
+.cv-select-wrap:hover { background: var(--btn-num-hover); }
+.cv-select-wrap::after {
   content: '\25BE';
   position: absolute;
-  right: 9px;
+  right: 12px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--accent-1);
   font-size: 0.72rem;
   pointer-events: none;
 }
-.currency-select {
+.cv-select {
   appearance: none;
   -webkit-appearance: none;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid var(--glass-border);
-  border-radius: 14px;
-  padding: clamp(10px, 2.5vw, 14px) clamp(28px, 6vw, 34px) clamp(10px, 2.5vw, 14px) clamp(10px, 2.5vw, 14px);
+  background: transparent;
+  border: none;
+  padding: clamp(8px, 2vw, 12px) clamp(28px, 5vw, 32px) clamp(8px, 2vw, 12px) clamp(12px, 2.5vw, 16px);
   font-family: 'Outfit', sans-serif;
-  font-size: clamp(0.82rem, 2.2vw, 0.95rem);
+  font-size: clamp(0.9rem, 2.5vw, 1.05rem);
   font-weight: 600;
   color: var(--text-primary);
   cursor: pointer;
   outline: none;
-  transition: background var(--transition);
-  max-width: clamp(90px, 25vw, 130px);
+  width: clamp(100px, 30vw, 140px);
 }
-.currency-select:hover { background: rgba(124, 92, 252, 0.22); }
 
-/* Swap */
-.swap-btn-wrapper {
+/* Middle Row (Rate Card & Swap) */
+.cv-middle {
   display: flex;
-  justify-content: center;
-  margin: 2px 0;
+  align-items: center;
+  margin: 12px 0;
   position: relative;
-  z-index: 1;
 }
-.swap-btn {
+.cv-rate-card {
+  flex: 1;
+  background: rgba(124, 92, 252, 0.08);
+  border-left: 2px solid var(--accent-1);
+  padding: 8px 12px;
+  border-radius: 0 8px 8px 0;
+  font-size: clamp(0.7rem, 2vw, 0.82rem);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cv-rate-icon {
+  color: var(--accent-1);
+}
+.cv-swap-btn {
   background: var(--accent-gradient);
   border: none;
   border-radius: 50%;
-  width: clamp(36px, 9vw, 44px);
-  height: clamp(36px, 9vw, 44px);
+  width: clamp(40px, 10vw, 48px);
+  height: clamp(40px, 10vw, 48px);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   color: #fff;
   box-shadow: 0 4px 20px rgba(124, 92, 252, 0.4);
-  transition: transform var(--transition), box-shadow var(--transition);
-  font-size: clamp(0.95rem, 3vw, 1.15rem);
-  touch-action: manipulation;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow var(--transition);
+  margin-left: 12px;
+  flex-shrink: 0;
 }
-.swap-btn:hover {
-  transform: rotate(180deg) scale(1.1);
+.cv-swap-btn svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.4s ease;
+}
+.cv-swap-btn:hover {
   box-shadow: 0 6px 28px rgba(124, 92, 252, 0.6);
 }
-.swap-btn:active { transform: rotate(180deg) scale(0.94); }
-
-/* Convert button */
-.convert-btn {
-  width: 100%;
-  padding: clamp(13px, 3.5vw, 17px);
-  background: var(--accent-gradient);
-  border: none;
-  border-radius: 16px;
-  color: #fff;
-  font-family: 'Outfit', sans-serif;
-  font-size: clamp(0.9rem, 2.5vw, 1rem);
-  font-weight: 700;
-  cursor: pointer;
-  margin-top: 14px;
-  box-shadow: 0 6px 28px rgba(124, 92, 252, 0.4);
-  transition: box-shadow var(--transition), transform var(--transition);
-  letter-spacing: 0.02em;
-  touch-action: manipulation;
-}
-.convert-btn:hover {
-  box-shadow: 0 8px 36px rgba(124, 92, 252, 0.6);
-  transform: translateY(-2px);
-}
-.convert-btn:active { transform: scale(0.97); }
-
-/* Conversion result */
-.conversion-result {
-  margin-top: 14px;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid var(--glass-border);
-  border-radius: 18px;
-  padding: clamp(12px, 3vw, 16px);
-  display: none;
-  animation: fade-in 0.3s ease;
-}
-.conversion-result.visible { display: block; }
-.conversion-result.always-visible {
-  display: block;
-  margin-bottom: 10px;
+.cv-swap-btn:active { transform: scale(0.92); }
+.cv-swap-btn.animating svg {
+  transform: rotate(180deg);
 }
 
-.conversion-result-label {
-  font-size: clamp(0.65rem, 1.8vw, 0.76rem);
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 6px;
-}
-.conversion-result-value {
-  font-size: clamp(1.5rem, 5vw, 2.1rem);
-  font-weight: 600;
-  background: var(--accent-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: -0.02em;
-  word-break: break-word;
-}
-.conversion-result-rate {
-  font-size: clamp(0.7rem, 2vw, 0.82rem);
-  color: var(--text-secondary);
-  margin-top: 6px;
-}
-
-/* Error */
+/* Validation Error */
 .currency-error {
-  font-size: clamp(0.72rem, 2vw, 0.82rem);
+  font-size: clamp(0.72rem, 2vw, 0.8rem);
   color: var(--accent-2);
   text-align: center;
   min-height: 18px;
-  margin-bottom: 6px;
+  margin-top: 10px;
 }
 
-/* ---- Currency Numpad ---- */
-.curr-numpad {
+/* Numpad */
+.cv-numpad {
   margin-top: 4px;
 }
-.curr-numpad-grid {
+@media (min-width: 768px) {
+  .cv-numpad { display: none; } /* Hide numpad on desktop */
+}
+.cv-numpad-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: clamp(6px, 1.5vw, 9px);
   margin-bottom: clamp(6px, 1.5vw, 9px);
 }
-.cnp-btn {
-  height: clamp(46px, 11vw, 58px);
-  font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+.cv-key {
+  height: clamp(46px, 11vw, 54px);
+  font-size: clamp(1rem, 3vw, 1.2rem);
 }
-.cnp-zero { /* same as other cells, no special span */ }
-.cnp-ac {
+.cv-key--wide {
+  grid-column: span 1;
+}
+.cv-key-ac {
   width: 100%;
-  height: clamp(42px, 10vw, 52px);
+  height: clamp(42px, 10vw, 50px);
   font-size: clamp(0.85rem, 2.2vw, 0.95rem);
   font-weight: 700;
   letter-spacing: 0.04em;
 }
+
 
 /* Popular pairs */
 .popular-label {
@@ -678,10 +678,10 @@ body::after {
     --radius-btn: 13px;
   }
   .calc-display { min-height: 80px; }
-  .currency-amount { font-size: 1.25rem; }
+  .cv-amount { font-size: 1.25rem; }
   .popular-grid { grid-template-columns: repeat(2, 1fr); }
-  .cnp-btn { height: 42px; }
-  .cnp-ac  { height: 38px; }
+  .cv-key { height: 42px; }
+  .cv-key-ac { height: 38px; }
 }
 
 /* ---- SM: normal phones (360-479px) -------------------------- */
@@ -755,8 +755,8 @@ body::after {
   .panel-label { display: block; }
 
   /* Hide redundant currency header title (panel-label replaces it) */
-  .currency-header h2 { display: none; }
-  .currency-header p  { display: none; }
+  .cv-header h2 { display: none; }
+  .cv-header p  { display: none; }
 
   :root {
     --btn-h:      62px;
@@ -766,7 +766,7 @@ body::after {
     --gap-btn:    9px;
   }
   .popular-grid { grid-template-columns: repeat(3, 1fr); }
-  .currency-amount { font-size: 1.65rem; }
+  .cv-amount { font-size: 1.65rem; }
 }
 
 /* ---- XL: wide desktops (1100px+) ----------------------------- */
@@ -779,7 +779,7 @@ body::after {
     --display-fs: 2.8rem;
     --gap-btn:    11px;
   }
-  .currency-amount { font-size: 1.85rem; }
+  .cv-amount { font-size: 1.85rem; }
   .calc-display { min-height: 120px; }
 }
 

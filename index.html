@@ -93,86 +93,97 @@
       <div class="currency-view" id="currency-view">
         <div class="panel-label" aria-hidden="true">🌍 Currency Converter</div>
 
-        <div class="currency-header">
-          <h2>Currency Converter</h2>
-          <p>Live rates &bull; 40+ global currencies</p>
-          <div class="currency-rate-badge">
-            <span class="rate-dot"></span>
-            Live Exchange Rates
+        <!-- Header -->
+        <div class="cv-header">
+          <div class="cv-title">
+            <h2>Currency Converter</h2>
+            <p>40+ global currencies</p>
+          </div>
+          <div class="cv-live-badge">
+            <span class="rate-dot"></span>Live Rates
           </div>
         </div>
 
-        <!-- From -->
-        <div class="currency-input-group">
-          <div class="currency-input-label">From</div>
-          <div class="currency-row">
-            <input
-              type="text"
-              inputmode="none"
-              id="from-amount"
-              class="currency-amount"
-              placeholder="0"
-              readonly
-            />
-            <div class="currency-select-wrapper">
-              <select id="from-currency" class="currency-select"></select>
+        <!-- FROM field -->
+        <div class="cv-field" id="cv-from-field">
+          <label class="cv-field-label" for="from-amount">From</label>
+          <div class="cv-field-body">
+            <div class="cv-input-wrap">
+              <input
+                type="text"
+                id="from-amount"
+                class="cv-amount"
+                placeholder="Enter amount"
+                autocomplete="off"
+                spellcheck="false"
+                inputmode="decimal"
+              />
+              <button class="cv-clear-btn" id="from-clear-btn" aria-label="Clear amount" tabindex="-1">&#x2715;</button>
+            </div>
+            <div class="cv-select-wrap">
+              <select id="from-currency" class="cv-select"></select>
             </div>
           </div>
         </div>
 
-        <!-- Swap -->
-        <div class="swap-btn-wrapper">
-          <button id="swap-btn" class="swap-btn" title="Swap currencies">&#x21C5;</button>
+        <!-- Middle row: rate card + swap -->
+        <div class="cv-middle">
+          <div class="cv-rate-card" id="cv-rate-card">
+            <span class="cv-rate-icon">&#x21C6;</span>
+            <span id="cv-rate-text">Enter an amount to see the rate</span>
+          </div>
+          <button id="swap-btn" class="cv-swap-btn" title="Swap currencies" aria-label="Swap currencies">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 16V4m0 0L3 8m4-4l4 4"/>
+              <path d="M17 8v12m0 0l4-4m-4 4l-4-4"/>
+            </svg>
+          </button>
         </div>
 
-        <!-- To -->
-        <div class="currency-input-group">
-          <div class="currency-input-label">To</div>
-          <div class="currency-row">
-            <input
-              type="text"
-              inputmode="none"
-              id="to-amount"
-              class="currency-amount"
-              placeholder="0.00"
-              readonly
-            />
-            <div class="currency-select-wrapper">
-              <select id="to-currency" class="currency-select"></select>
+        <!-- TO field -->
+        <div class="cv-field cv-field--to" id="cv-to-field">
+          <label class="cv-field-label">To</label>
+          <div class="cv-field-body">
+            <div class="cv-input-wrap">
+              <input
+                type="text"
+                id="to-amount"
+                class="cv-amount cv-amount--result"
+                placeholder="0.00"
+                readonly
+                tabindex="-1"
+              />
+            </div>
+            <div class="cv-select-wrap">
+              <select id="to-currency" class="cv-select"></select>
             </div>
           </div>
         </div>
 
-        <!-- Result -->
-        <div class="conversion-result always-visible" id="conversion-result">
-          <div class="conversion-result-label" id="conversion-result-label">Converted Amount</div>
-          <div class="conversion-result-value" id="conversion-result-value">—</div>
-          <div class="conversion-result-rate"  id="conversion-result-rate"></div>
-        </div>
-
-        <!-- Error -->
+        <!-- Validation error -->
         <div class="currency-error" id="currency-error"></div>
 
-        <!-- Currency Numpad -->
-        <div class="curr-numpad">
-          <div class="curr-numpad-grid">
-            <button class="btn btn-num cnp-btn" data-cnp="7">7</button>
-            <button class="btn btn-num cnp-btn" data-cnp="8">8</button>
-            <button class="btn btn-num cnp-btn" data-cnp="9">9</button>
+        <!-- Numpad -->
+        <div class="cv-numpad">
+          <div class="cv-numpad-grid">
+            <button class="btn btn-num cv-key" data-key="7">7</button>
+            <button class="btn btn-num cv-key" data-key="8">8</button>
+            <button class="btn btn-num cv-key" data-key="9">9</button>
 
-            <button class="btn btn-num cnp-btn" data-cnp="4">4</button>
-            <button class="btn btn-num cnp-btn" data-cnp="5">5</button>
-            <button class="btn btn-num cnp-btn" data-cnp="6">6</button>
+            <button class="btn btn-num cv-key" data-key="4">4</button>
+            <button class="btn btn-num cv-key" data-key="5">5</button>
+            <button class="btn btn-num cv-key" data-key="6">6</button>
 
-            <button class="btn btn-num cnp-btn" data-cnp="1">1</button>
-            <button class="btn btn-num cnp-btn" data-cnp="2">2</button>
-            <button class="btn btn-num cnp-btn" data-cnp="3">3</button>
+            <button class="btn btn-num cv-key" data-key="1">1</button>
+            <button class="btn btn-num cv-key" data-key="2">2</button>
+            <button class="btn btn-num cv-key" data-key="3">3</button>
 
-            <button class="btn btn-num cnp-btn" data-cnp=".">.</button>
-            <button class="btn btn-num cnp-btn cnp-zero" data-cnp="0">0</button>
-            <button class="btn btn-clear cnp-btn" data-cnp="DEL">&#x2190;</button>
+            <button class="btn btn-num cv-key" data-key=".">.</button>
+            <button class="btn btn-num cv-key cv-key--wide" data-key="0">0</button>
+            <button class="btn btn-clear cv-key" data-key="DEL">&#x232B;</button>
           </div>
-          <button id="cnp-ac" class="btn btn-clear cnp-ac">AC</button>
+          <button id="cv-ac-btn" class="btn btn-clear cv-key-ac">AC &mdash; Clear All</button>
         </div>
 
         <!-- Popular Pairs -->
@@ -209,6 +220,7 @@
 
       </div>
       <!-- end currency-view -->
+
 
     </div>
     <!-- end card -->
