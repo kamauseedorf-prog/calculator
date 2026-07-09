@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="A modern, premium calculator with real-time currency conversion for 40+ global currencies." />
+  <title>CalcX — Modern Calculator & Currency Converter</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="app-wrapper">
+
+    <!-- Title -->
+    <div class="app-title">
+      <h1>CalcX</h1>
+      <p>Calculator · Currency Converter</p>
+    </div>
+
+    <!-- Mode Toggle -->
+    <div class="mode-toggle" id="mode-toggle">
+      <button class="toggle-btn active" id="calc-toggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="2" width="16" height="20" rx="2"/>
+          <line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/>
+          <line x1="8" y1="14" x2="12" y2="14"/>
+        </svg>
+        Calculator
+      </button>
+      <button class="toggle-btn" id="curr-toggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        Currency
+      </button>
+    </div>
+
+    <!-- Card -->
+    <div class="card">
+
+      <!-- ========== CALCULATOR VIEW ========== -->
+      <div class="calc-view active" id="calc-view">
+        <div class="panel-label" aria-hidden="true">🧮 Calculator</div>
+
+        <!-- Display -->
+        <div class="calc-display">
+          <div class="calc-expression" id="calc-expression"></div>
+          <div class="calc-result"     id="calc-result">0</div>
+        </div>
+
+        <!-- Button Grid -->
+        <div class="calc-grid">
+
+          <!-- Row 1 -->
+          <button id="btn-ac"    class="btn btn-clear" data-val="AC"  onclick="handleBtn('AC')">AC</button>
+          <button id="btn-ce"    class="btn btn-clear" data-val="CE"  onclick="handleBtn('CE')">⌫</button>
+          <button id="btn-pct"   class="btn btn-op"    data-val="%"   onclick="handleBtn('%')">%</button>
+          <button id="btn-div"   class="btn btn-op"    data-val="÷"   onclick="handleBtn('÷')">÷</button>
+
+          <!-- Row 2 -->
+          <button id="btn-7"     class="btn btn-num"   data-val="7"   onclick="handleBtn('7')">7</button>
+          <button id="btn-8"     class="btn btn-num"   data-val="8"   onclick="handleBtn('8')">8</button>
+          <button id="btn-9"     class="btn btn-num"   data-val="9"   onclick="handleBtn('9')">9</button>
+          <button id="btn-mul"   class="btn btn-op"    data-val="×"   onclick="handleBtn('×')">×</button>
+
+          <!-- Row 3 -->
+          <button id="btn-4"     class="btn btn-num"   data-val="4"   onclick="handleBtn('4')">4</button>
+          <button id="btn-5"     class="btn btn-num"   data-val="5"   onclick="handleBtn('5')">5</button>
+          <button id="btn-6"     class="btn btn-num"   data-val="6"   onclick="handleBtn('6')">6</button>
+          <button id="btn-sub"   class="btn btn-op"    data-val="-"   onclick="handleBtn('-')">−</button>
+
+          <!-- Row 4 -->
+          <button id="btn-1"     class="btn btn-num"   data-val="1"   onclick="handleBtn('1')">1</button>
+          <button id="btn-2"     class="btn btn-num"   data-val="2"   onclick="handleBtn('2')">2</button>
+          <button id="btn-3"     class="btn btn-num"   data-val="3"   onclick="handleBtn('3')">3</button>
+          <button id="btn-add"   class="btn btn-op"    data-val="+"   onclick="handleBtn('+')">+</button>
+
+          <!-- Row 5 -->
+          <button id="btn-sign"  class="btn btn-num"   data-val="+/-" onclick="handleBtn('+/-')">+/−</button>
+          <button id="btn-0"     class="btn btn-num"   data-val="0"   onclick="handleBtn('0')">0</button>
+          <button id="btn-dot"   class="btn btn-num"   data-val="."   onclick="handleBtn('.')">.</button>
+          <button id="btn-eq"    class="btn btn-equal" data-val="="   onclick="handleBtn('=')">=</button>
+
+        </div>
+      </div>
+
+      <!-- ========== CURRENCY VIEW ========== -->
+      <div class="currency-view" id="currency-view">
+        <div class="panel-label" aria-hidden="true">💱 Currency Converter</div>
+
+        <div class="currency-header">
+          <h2>Currency Converter</h2>
+          <p>Live rates · 40+ global currencies</p>
+          <div class="currency-rate-badge">
+            <span class="rate-dot"></span>
+            Live Exchange Rates
+          </div>
+        </div>
+
+        <!-- From -->
+        <div class="currency-input-group">
+          <div class="currency-input-label">From</div>
+          <div class="currency-row">
+            <input
+              type="number"
+              id="from-amount"
+              class="currency-amount"
+              placeholder="0.00"
+              min="0"
+              step="any"
+            />
+            <div class="currency-select-wrapper">
+              <select id="from-currency" class="currency-select"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Swap -->
+        <div class="swap-btn-wrapper">
+          <button id="swap-btn" class="swap-btn" title="Swap currencies">⇅</button>
+        </div>
+
+        <!-- To -->
+        <div class="currency-input-group">
+          <div class="currency-input-label">To</div>
+          <div class="currency-row">
+            <input
+              type="number"
+              id="to-amount"
+              class="currency-amount"
+              placeholder="0.00"
+              readonly
+            />
+            <div class="currency-select-wrapper">
+              <select id="to-currency" class="currency-select"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Convert Button -->
+        <button id="convert-btn" class="convert-btn">Convert</button>
+
+        <!-- Error -->
+        <div class="currency-error" id="currency-error"></div>
+
+        <!-- Result -->
+        <div class="conversion-result" id="conversion-result">
+          <div class="conversion-result-label" id="conversion-result-label">Converted Amount</div>
+          <div class="conversion-result-value" id="conversion-result-value"></div>
+          <div class="conversion-result-rate"  id="conversion-result-rate"></div>
+        </div>
+
+        <!-- Popular Pairs -->
+        <div class="popular-label">Popular Pairs</div>
+        <div class="popular-grid">
+          <div class="popular-chip" data-from="USD" data-to="EUR">
+            <span>USD→EUR</span>Dollar to Euro
+          </div>
+          <div class="popular-chip" data-from="USD" data-to="GBP">
+            <span>USD→GBP</span>Dollar to Pound
+          </div>
+          <div class="popular-chip" data-from="EUR" data-to="JPY">
+            <span>EUR→JPY</span>Euro to Yen
+          </div>
+          <div class="popular-chip" data-from="USD" data-to="NGN">
+            <span>USD→NGN</span>Dollar to Naira
+          </div>
+          <div class="popular-chip" data-from="GBP" data-to="EUR">
+            <span>GBP→EUR</span>Pound to Euro
+          </div>
+          <div class="popular-chip" data-from="USD" data-to="INR">
+            <span>USD→INR</span>Dollar to Rupee
+          </div>
+          <div class="popular-chip" data-from="USD" data-to="KES">
+            <span>USD→KES</span>Dollar to KSh
+          </div>
+          <div class="popular-chip" data-from="USD" data-to="ZAR">
+            <span>USD→ZAR</span>Dollar to Rand
+          </div>
+          <div class="popular-chip" data-from="CNY" data-to="USD">
+            <span>CNY→USD</span>Yuan to Dollar
+          </div>
+        </div>
+
+      </div>
+      <!-- end currency-view -->
+
+    </div>
+    <!-- end card -->
+
+  </div>
+  <!-- end app-wrapper -->
+
+  <script src="script.js"></script>
+</body>
+</html>

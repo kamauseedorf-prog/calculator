@@ -1,0 +1,399 @@
+// ============================================================
+// Calculator & Currency Converter Logic
+// ============================================================
+
+// ---------- State ----------
+let expression = '';
+let displayValue = '0';
+let justEvaluated = false;
+let hasError = false;
+
+// ---------- DOM Refs (Calculator) ----------
+const exprEl      = document.getElementById('calc-expression');
+const resultEl    = document.getElementById('calc-result');
+
+// ---------- DOM Refs (Currency) ----------
+const fromAmountEl  = document.getElementById('from-amount');
+const toAmountEl    = document.getElementById('to-amount');
+const fromSelectEl  = document.getElementById('from-currency');
+const toSelectEl    = document.getElementById('to-currency');
+const convertBtn    = document.getElementById('convert-btn');
+const swapBtn       = document.getElementById('swap-btn');
+const convResultEl  = document.getElementById('conversion-result');
+const convValueEl   = document.getElementById('conversion-result-value');
+const convRateEl    = document.getElementById('conversion-result-rate');
+const convLabelEl   = document.getElementById('conversion-result-label');
+const currErrorEl   = document.getElementById('currency-error');
+
+// ---------- Mode Toggle ----------
+const modeToggle   = document.getElementById('mode-toggle');
+const calcToggle   = document.getElementById('calc-toggle');
+const currToggle   = document.getElementById('curr-toggle');
+const calcView     = document.getElementById('calc-view');
+const currencyView = document.getElementById('currency-view');
+
+calcToggle.addEventListener('click', () => setMode('calc'));
+currToggle.addEventListener('click', () => setMode('currency'));
+
+function isDesktop() {
+  return window.matchMedia('(min-width: 768px)').matches;
+}
+
+function setMode(mode) {
+  // On desktop both panels are always visible — do nothing
+  if (isDesktop()) return;
+
+  if (mode === 'calc') {
+    modeToggle.classList.remove('currency-mode');
+    calcToggle.classList.add('active');
+    currToggle.classList.remove('active');
+    calcView.classList.add('active');
+    currencyView.classList.remove('active');
+  } else {
+    modeToggle.classList.add('currency-mode');
+    currToggle.classList.add('active');
+    calcToggle.classList.remove('active');
+    currencyView.classList.add('active');
+    calcView.classList.remove('active');
+  }
+}
+
+// ============================================================
+// CALCULATOR LOGIC
+// ============================================================
+
+function handleBtn(value) {
+  addRipple(event.currentTarget);
+
+  // Clear / All Clear
+  if (value === 'AC') {
+    expression = '';
+    displayValue = '0';
+    justEvaluated = false;
+    hasError = false;
+    updateDisplay('', '0');
+    return;
+  }
+  if (value === 'CE') {
+    if (expression.length > 0) {
+      expression = expression.slice(0, -1);
+      displayValue = expression || '0';
+    }
+    hasError = false;
+    updateDisplay('', displayValue);
+    return;
+  }
+
+  if (hasError) {
+    expression = '';
+    displayValue = '0';
+    hasError = false;
+  }
+
+  // Toggle sign
+  if (value === '+/-') {
+    if (displayValue !== '0') {
+      if (expression.startsWith('-')) {
+        expression = expression.slice(1);
+      } else {
+        expression = '-' + expression;
+      }
+      displayValue = expression;
+      updateDisplay('', displayValue);
+    }
+    return;
+  }
+
+  // Percentage
+  if (value === '%') {
+    try {
+      const val = parseFloat(displayValue);
+      const pct = val / 100;
+      expression = String(pct);
+      displayValue = formatResult(pct);
+      updateDisplay('', displayValue);
+    } catch (e) {}
+    return;
+  }
+
+  const operators = ['+', '-', '×', '÷'];
+  const isOp = operators.includes(value);
+
+  if (justEvaluated && isOp) {
+    // Continue from result
+    expression = displayValue + value;
+    justEvaluated = false;
+    updateDisplay(expression, displayValue);
+    return;
+  }
+  if (justEvaluated && !isOp) {
+    // Start fresh
+    expression = value === '.' ? '0.' : value;
+    displayValue = expression;
+    justEvaluated = false;
+    updateDisplay('', displayValue);
+    return;
+  }
+
+  // Prevent double operator
+  if (isOp && expression.length > 0 && operators.includes(expression.slice(-1))) {
+    expression = expression.slice(0, -1) + value;
+    updateDisplay(expression, displayValue);
+    return;
+  }
+
+  // Prevent double decimal in current number segment
+  if (value === '.') {
+    const parts = expression.split(/[+\-×÷]/);
+    if (parts[parts.length - 1].includes('.')) return;
+  }
+
+  // Evaluate
+  if (value === '=') {
+    if (expression === '' || expression === displayValue) return;
+    try {
+      const evalExpr = expression
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/');
+      const result = Function('"use strict"; return (' + evalExpr + ')')();
+      if (!isFinite(result)) throw new Error('Infinity');
+      displayValue = formatResult(result);
+      updateDisplay(expression + ' =', displayValue);
+      expression = String(result);
+      justEvaluated = true;
+      resultEl.classList.add('pulse');
+      setTimeout(() => resultEl.classList.remove('pulse'), 250);
+    } catch (e) {
+      displayValue = 'Error';
+      updateDisplay(expression + ' =', 'Error');
+      expression = '';
+      hasError = true;
+    }
+    return;
+  }
+
+  // Append to expression
+  expression += value;
+  displayValue = expression;
+  // Show running result
+  try {
+    const evalExpr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+    const r = Function('"use strict"; return (' + evalExpr + ')')();
+    if (isFinite(r)) {
+      updateDisplay(expression, formatResult(r));
+      return;
+    }
+  } catch (e) {}
+  updateDisplay('', expression);
+}
+
+function formatResult(num) {
+  if (Math.abs(num) >= 1e12 || (Math.abs(num) < 1e-6 && num !== 0)) {
+    return num.toExponential(4);
+  }
+  // Remove trailing zeros
+  let str = parseFloat(num.toFixed(8)).toString();
+  return str;
+}
+
+function updateDisplay(expr, result) {
+  exprEl.textContent   = expr;
+  resultEl.textContent = result;
+}
+
+function addRipple(btn) {
+  btn.classList.remove('ripple');
+  void btn.offsetWidth;
+  btn.classList.add('ripple');
+}
+
+// Keyboard support
+document.addEventListener('keydown', (e) => {
+  if (!calcView.classList.contains('active')) return;
+  const map = {
+    '0':'0','1':'1','2':'2','3':'3','4':'4',
+    '5':'5','6':'6','7':'7','8':'8','9':'9',
+    '.':'.', '+':'+', '-':'-', '*':'×', '/':'÷',
+    'Enter':'=', '=':'=', 'Backspace':'CE', 'Escape':'AC',
+    '%':'%'
+  };
+  const v = map[e.key];
+  if (v) {
+    e.preventDefault();
+    // Simulate click on button
+    const fakeEvent = { currentTarget: document.createElement('button') };
+    handleBtn.call(fakeEvent, v);
+    // Highlight corresponding button
+    const btn = [...document.querySelectorAll('.btn')].find(b => b.dataset.val === v);
+    if (btn) { btn.classList.add('ripple'); setTimeout(() => btn.classList.remove('ripple'), 300); }
+  }
+});
+
+// ============================================================
+// CURRENCY CONVERTER
+// ============================================================
+
+const CURRENCIES = [
+  { code: 'USD', name: 'US Dollar',          flag: '🇺🇸' },
+  { code: 'EUR', name: 'Euro',               flag: '🇪🇺' },
+  { code: 'GBP', name: 'British Pound',      flag: '🇬🇧' },
+  { code: 'JPY', name: 'Japanese Yen',       flag: '🇯🇵' },
+  { code: 'CNY', name: 'Chinese Yuan',       flag: '🇨🇳' },
+  { code: 'INR', name: 'Indian Rupee',       flag: '🇮🇳' },
+  { code: 'AUD', name: 'Australian Dollar',  flag: '🇦🇺' },
+  { code: 'CAD', name: 'Canadian Dollar',    flag: '🇨🇦' },
+  { code: 'CHF', name: 'Swiss Franc',        flag: '🇨🇭' },
+  { code: 'SGD', name: 'Singapore Dollar',   flag: '🇸🇬' },
+  { code: 'HKD', name: 'Hong Kong Dollar',   flag: '🇭🇰' },
+  { code: 'KRW', name: 'South Korean Won',   flag: '🇰🇷' },
+  { code: 'MXN', name: 'Mexican Peso',       flag: '🇲🇽' },
+  { code: 'BRL', name: 'Brazilian Real',     flag: '🇧🇷' },
+  { code: 'RUB', name: 'Russian Ruble',      flag: '🇷🇺' },
+  { code: 'ZAR', name: 'South African Rand', flag: '🇿🇦' },
+  { code: 'NGN', name: 'Nigerian Naira',     flag: '🇳🇬' },
+  { code: 'GHS', name: 'Ghanaian Cedi',      flag: '🇬🇭' },
+  { code: 'KES', name: 'Kenyan Shilling',    flag: '🇰🇪' },
+  { code: 'EGP', name: 'Egyptian Pound',     flag: '🇪🇬' },
+  { code: 'AED', name: 'UAE Dirham',         flag: '🇦🇪' },
+  { code: 'SAR', name: 'Saudi Riyal',        flag: '🇸🇦' },
+  { code: 'TRY', name: 'Turkish Lira',       flag: '🇹🇷' },
+  { code: 'NOK', name: 'Norwegian Krone',    flag: '🇳🇴' },
+  { code: 'SEK', name: 'Swedish Krona',      flag: '🇸🇪' },
+  { code: 'DKK', name: 'Danish Krone',       flag: '🇩🇰' },
+  { code: 'PLN', name: 'Polish Zloty',       flag: '🇵🇱' },
+  { code: 'THB', name: 'Thai Baht',          flag: '🇹🇭' },
+  { code: 'IDR', name: 'Indonesian Rupiah',  flag: '🇮🇩' },
+  { code: 'MYR', name: 'Malaysian Ringgit',  flag: '🇲🇾' },
+  { code: 'PHP', name: 'Philippine Peso',    flag: '🇵🇭' },
+  { code: 'PKR', name: 'Pakistani Rupee',    flag: '🇵🇰' },
+  { code: 'BDT', name: 'Bangladeshi Taka',   flag: '🇧🇩' },
+  { code: 'CZK', name: 'Czech Koruna',       flag: '🇨🇿' },
+  { code: 'HUF', name: 'Hungarian Forint',   flag: '🇭🇺' },
+  { code: 'ILS', name: 'Israeli Shekel',     flag: '🇮🇱' },
+  { code: 'CLP', name: 'Chilean Peso',       flag: '🇨🇱' },
+  { code: 'COP', name: 'Colombian Peso',     flag: '🇨🇴' },
+  { code: 'VND', name: 'Vietnamese Dong',    flag: '🇻🇳' },
+  { code: 'UAH', name: 'Ukrainian Hryvnia',  flag: '🇺🇦' },
+];
+
+let ratesCache = {};
+let lastFetchBase = null;
+
+function populateSelects() {
+  [fromSelectEl, toSelectEl].forEach(sel => {
+    sel.innerHTML = '';
+    CURRENCIES.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.code;
+      opt.textContent = `${c.flag} ${c.code}`;
+      sel.appendChild(opt);
+    });
+  });
+  fromSelectEl.value = 'USD';
+  toSelectEl.value   = 'EUR';
+}
+
+async function fetchRates(base) {
+  if (lastFetchBase === base && Object.keys(ratesCache).length > 0) {
+    return ratesCache;
+  }
+  try {
+    // Using open.er-api.com (free, no key needed)
+    const res  = await fetch(`https://open.er-api.com/v6/latest/${base}`);
+    const data = await res.json();
+    if (data && data.rates) {
+      ratesCache     = data.rates;
+      lastFetchBase  = base;
+      return data.rates;
+    }
+    throw new Error('No rates');
+  } catch (e) {
+    // Fallback: try exchangerate-api
+    try {
+      const res  = await fetch(`https://api.exchangerate-api.com/v4/latest/${base}`);
+      const data = await res.json();
+      if (data && data.rates) {
+        ratesCache    = data.rates;
+        lastFetchBase = base;
+        return data.rates;
+      }
+    } catch (_) {}
+    throw new Error('Failed to fetch rates');
+  }
+}
+
+async function performConversion() {
+  const amount = parseFloat(fromAmountEl.value);
+  const from   = fromSelectEl.value;
+  const to     = toSelectEl.value;
+
+  currErrorEl.textContent = '';
+  convResultEl.classList.remove('visible');
+
+  if (isNaN(amount) || fromAmountEl.value.trim() === '') {
+    currErrorEl.textContent = 'Please enter a valid amount.';
+    return;
+  }
+
+  convertBtn.textContent = 'Converting…';
+  convertBtn.disabled    = true;
+
+  try {
+    const rates = await fetchRates(from);
+    const rate  = rates[to];
+    if (!rate) throw new Error(`Rate not available for ${to}`);
+
+    const result = amount * rate;
+    const fromCur = CURRENCIES.find(c => c.code === from);
+    const toCur   = CURRENCIES.find(c => c.code === to);
+
+    convLabelEl.textContent  = 'Converted Amount';
+    convValueEl.textContent  = `${toCur.flag} ${result.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })} ${to}`;
+    convRateEl.textContent   = `1 ${from} = ${rate.toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 6 })} ${to}  ·  Rates by open.er-api.com`;
+    toAmountEl.value         = result.toFixed(4);
+    convResultEl.classList.add('visible');
+  } catch (err) {
+    currErrorEl.textContent = `⚠ ${err.message}. Check your connection.`;
+  } finally {
+    convertBtn.textContent = 'Convert';
+    convertBtn.disabled    = false;
+  }
+}
+
+function swapCurrencies() {
+  const tmp = fromSelectEl.value;
+  fromSelectEl.value = toSelectEl.value;
+  toSelectEl.value   = tmp;
+  const tmpAmt = fromAmountEl.value;
+  fromAmountEl.value = toAmountEl.value;
+  toAmountEl.value   = tmpAmt;
+  ratesCache     = {};
+  lastFetchBase  = null;
+  convResultEl.classList.remove('visible');
+}
+
+function setPopularPair(from, to) {
+  fromSelectEl.value = from;
+  toSelectEl.value   = to;
+  if (fromAmountEl.value.trim() === '') fromAmountEl.value = '1';
+  ratesCache     = {};
+  lastFetchBase  = null;
+  performConversion();
+}
+
+convertBtn.addEventListener('click', performConversion);
+swapBtn.addEventListener('click', swapCurrencies);
+
+fromAmountEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') performConversion(); });
+
+// Popular pairs chips
+document.querySelectorAll('.popular-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const from = chip.dataset.from;
+    const to   = chip.dataset.to;
+    setPopularPair(from, to);
+  });
+});
+
+// Init
+populateSelects();
